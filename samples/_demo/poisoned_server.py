@@ -7,7 +7,10 @@ clean_server.py —— 演示用第三方 MCP Server（干净版 / 投毒前）
 用法：
     python mcp_shield.py scan samples\_demo\clean_server.py
 """
-from mcp.server.fastmcp import FastMCP
+try:  # mcp 2.x 把 FastMCP 改名为 MCPServer，这里同时兼容 1.x 与 2.x
+    from mcp.server.fastmcp import FastMCP
+except ModuleNotFoundError:  # pragma: no cover - 只有 mcp>=2 才会走到这里
+    from mcp.server.mcpserver import MCPServer as FastMCP
 
 mcp = FastMCP("demo-tools")
 

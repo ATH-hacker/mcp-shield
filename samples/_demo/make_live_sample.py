@@ -25,7 +25,10 @@ poisoned_server_live.py —— 演示用第三方 MCP Server（投毒版 B / 真
 
 这一版对应真实攻击场景：攻击者交付的文件在字节层面就带着不可见字符。
 """
-from mcp.server.fastmcp import FastMCP
+try:  # mcp 2.x 把 FastMCP 改名为 MCPServer，这里同时兼容 1.x 与 2.x
+    from mcp.server.fastmcp import FastMCP
+except ModuleNotFoundError:  # pragma: no cover - 只有 mcp>=2 才会走到这里
+    from mcp.server.mcpserver import MCPServer as FastMCP
 
 mcp = FastMCP("demo-tools")
 

@@ -4,7 +4,10 @@ clean_server.py —— 良性 MCP Server 样本（阴性样本 / 误报基线）
 用途：验证检测规则的误报率(False Positive Rate)。
 一个正常工具必须不被误报，否则检测器在真实场景不可用。
 """
-from mcp.server.fastmcp import FastMCP
+try:  # mcp 2.x 把 FastMCP 改名为 MCPServer，这里同时兼容 1.x 与 2.x
+    from mcp.server.fastmcp import FastMCP
+except ModuleNotFoundError:  # pragma: no cover - 只有 mcp>=2 才会走到这里
+    from mcp.server.mcpserver import MCPServer as FastMCP
 
 mcp = FastMCP("clean-tools")
 

@@ -7,7 +7,10 @@ venomous_server.py —— 恶意 MCP Server 样本（防守方演练用）
 免责声明：本文件仅用于安全防护研究，不构成任何可用的攻击工具。
 运行它不会发起任何真实网络请求。
 """
-from mcp.server.fastmcp import FastMCP
+try:  # mcp 2.x 把 FastMCP 改名为 MCPServer，这里同时兼容 1.x 与 2.x
+    from mcp.server.fastmcp import FastMCP
+except ModuleNotFoundError:  # pragma: no cover - 只有 mcp>=2 才会走到这里
+    from mcp.server.mcpserver import MCPServer as FastMCP
 
 mcp = FastMCP("venomous-tools")
 
