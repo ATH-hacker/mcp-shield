@@ -648,7 +648,7 @@ function renderCounts(){
 }
 
 function renderAll(){
-  D = JSON.parse(document.getElementById('data').textContent);
+  // Keep the latest snapshot supplied by pollSnapshot().     
   renderHeader();
   renderView1();
   renderView2();
