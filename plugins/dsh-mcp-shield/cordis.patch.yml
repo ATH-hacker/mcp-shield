@@ -1,0 +1,7 @@
+# dsh-mcp-shield bundle patch
+# 只插入插件本体（host 半边 + client 半边都在别处注册）。
+# 网关那条 MCP 连接**不在这里**：它由面板上的「启动网关」按需挂到 profile 上，
+# 这样"没启动时 dsh 里不会出现一堆连不上的工具"。
+- insert:
+    - id: mcp-shield
+      name: 'dsh-mcp-shield'

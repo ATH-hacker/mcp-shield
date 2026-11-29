@@ -77,7 +77,7 @@ def _cmd_scan(args) -> int:
     errors: list[str] = []
     for t in targets:
         if tsjs_scanner.is_tsjs(t):
-            f, tl = tsjs_scanner.scan_tsjs_file(t)
+            f, tl = tsjs_scanner.scan_tsjs_file(t, errors)
         else:
             f, tl = scanner.scan_file(t, errors)
         findings.extend(f)
@@ -176,6 +176,29 @@ def _probe_stdout(argv: list[str]) -> int:
     return 0
 
 
+def _cmd_http(args) -> int:
+    """HTTP/SSE 网关形态：远程 MCP Server 的在线裁决。
+
+    与 stdio 网关共用同一个判定内核（`mcp_shield_gateway.evaluate_tools`），
+    所以两个传输层的结论必然一致 —— 这条特性由回归用例钉死。
+    """
+    import mcp_shield_http_gateway
+
+    argv: list[str] = []
+    if args.report_only:
+        argv.append("--report-only")
+    if args.block_on:
+        argv += ["--block-on", args.block_on]
+    if args.warn_on:
+        argv += ["--warn-on", args.warn_on]
+    if args.source:
+        argv += ["--source", args.source]
+    if args.quiet:
+        argv.append("--quiet")
+    argv += ["--listen", args.listen, "--upstream", args.upstream]
+    return mcp_shield_http_gateway.main(argv)
+
+
 def _cmd_config(args) -> int:
     """打印内建规则表，方便现场说明「我们到底检查什么」。"""
     import scanner
@@ -256,6 +279,22 @@ def main() -> int:
     p_probe.add_argument("server_arg", nargs="*", help="传给 Server 的参数")
     p_probe.add_argument("--out", help="报文落盘路径（.jsonl）")
     p_probe.set_defaults(func=_cmd_probe)
+
+    p_http = sub.add_parser(
+        "http",
+        help="可选形态：HTTP/SSE 网关，为远程 MCP Server 做 tools/list 在线裁决",
+    )
+    p_http.add_argument("--listen", default="127.0.0.1:9000",
+                        help="监听地址（默认 127.0.0.1:9000）")
+    p_http.add_argument("--upstream", required=True,
+                        help="上游 HTTP MCP Server 的 base URL，如 http://127.0.0.1:8080")
+    p_http.add_argument("--source", help="可选：叠上源码层 MS-005/006/007 证据")
+    p_http.add_argument("--report-only", action="store_true",
+                        help="观察模式：照常裁决并打印，但不移出任何工具")
+    p_http.add_argument("--block-on", default=None, metavar="LIST")
+    p_http.add_argument("--warn-on", default=None, metavar="LIST")
+    p_http.add_argument("--quiet", action="store_true")
+    p_http.set_defaults(func=_cmd_http)
 
     p_conf = sub.add_parser("config", help="打印内建规则清单")
     p_conf.add_argument("--json", help="把规则清单写入 JSON 文件")

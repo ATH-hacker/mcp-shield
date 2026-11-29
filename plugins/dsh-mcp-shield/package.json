@@ -1,0 +1,42 @@
+{
+  "name": "dsh-mcp-shield",
+  "version": "1.1.0",
+  "mcpShieldRelease": "0.4.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "[DSH] MCP-Shield 网关插件：在 dsh 里一键启动/关闭 MCP 防护网关（127.0.0.1:18080），模型经 MCP 调工具时真实穿过两层防御——tools/list 裁剪掉 BLOCK 工具、tools/call 硬调被拒且不转发上游。带侧栏面板，实时显示逐条裁决。",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "mcp",
+    "mcp-shield",
+    "security",
+    "gateway"
+  ],
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "icon.svg"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-slots"
+      ]
+    }
+  }
+}
