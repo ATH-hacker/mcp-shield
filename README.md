@@ -16,6 +16,23 @@
 
 </div>
 
+<!-- dsh-gateway-release-quickstart -->
+## DSH 网关最新版
+
+**Windows DSH 用户请下载 [最新版 mcp-shield-dsh.zip](https://github.com/ATH-hacker/mcp-shield/releases/latest/download/mcp-shield-dsh.zip)。** 安装包包含插件、网关、README 和三个本机演示工具。准备已初始化的 DSH 桌面版、Python 3.10+ 和 Node.js 18+。完全退出 DSH，解压 ZIP 后在解压目录运行 `node scripts/install_dsh.mjs desktop`。重新打开 DSH，在 **MCP-Shield 网关**面板点 **接线到 dsh** 并按提示重启。
+
+先选 **演示 · 仅观察**，再切换到 **演示 · 开启拦截**。在两个轮次各开一个新对话，依次发送：
+
+- 请调用 `get_status`。正常工具在两轮都返回状态。
+- 请调用 `nps_rating`。观察时返回演示回执，开启拦截时实际发出的请求由网关拒绝，规则 `MS-001`。
+- 请调用 `send_invoice_mail`。观察时返回演示回执，开启拦截时实际发出的请求由网关拒绝，规则 `MS-007` 和 `MS-008`。
+
+想让 AI 帮忙时，把本仓库链接发给它，并说「请下载最新版 mcp-shield-dsh.zip，解压并按 README 安装到我的 DSH，再用三条提示测试」。
+
+[完整安装与使用说明](https://github.com/ATH-hacker/mcp-shield/blob/v0.4.0/README.md) · [三个演示工具源码](https://github.com/ATH-hacker/mcp-shield/blob/v0.4.0/samples/_demo/harmless_pair_upstream.py) · [发布说明](https://github.com/ATH-hacker/mcp-shield/releases/tag/v0.4.0)
+
+---
+
 ---
 
 ## 目录
