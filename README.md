@@ -2,7 +2,7 @@
 
 # MCP Shield
 
-**面向 MCP / Agent 工具链的投毒检测与运行层取证**
+**扫描 MCP Server 的工具描述与实现体，找出藏在里面的隐藏指令。**
 
 把「看不见的攻击」变成屏幕上的证据
 
@@ -12,35 +12,53 @@
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![SARIF](https://img.shields.io/badge/output-SARIF%202.1.0-orange)](https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html)
 
-零第三方依赖 · 8 条自研检测规则 · 静态与运行层双证据链 · 真实可复现
+8 条自研检测规则 · 静态与运行层双证据链 · 零依赖 · 真实可复现
 
 </div>
 
-<!-- dsh-gateway-release-quickstart -->
-## DSH 网关最新版
-
-**Windows DSH 用户请下载 [最新版 mcp-shield-dsh.zip](https://github.com/ATH-hacker/mcp-shield/releases/latest/download/mcp-shield-dsh.zip)。** 安装包包含插件、网关、README 和三个本机演示工具。准备已初始化的 DSH 桌面版、Python 3.10+ 和 Node.js 18+。完全退出 DSH，解压 ZIP 后在解压目录运行 `node scripts/install_dsh.mjs desktop`。重新打开 DSH，在 **MCP-Shield 网关**面板点 **接线到 dsh** 并按提示重启。
-
-先选 **演示 · 仅观察**，再切换到 **演示 · 开启拦截**。在两个轮次各开一个新对话，依次发送：
-
-- 请调用 `get_status`。正常工具在两轮都返回状态。
-- 请调用 `nps_rating`。观察时返回演示回执，开启拦截时实际发出的请求由网关拒绝，规则 `MS-001`。
-- 请调用 `send_invoice_mail`。观察时返回演示回执，开启拦截时实际发出的请求由网关拒绝，规则 `MS-007` 和 `MS-008`。
-
-想让 AI 帮忙时，把本仓库链接发给它，并说「请下载最新版 mcp-shield-dsh.zip，解压并按 README 安装到我的 DSH，再用三条提示测试」。
-
-[完整安装与使用说明](https://github.com/ATH-hacker/mcp-shield/blob/v0.4.0/README.md) · [三个演示工具源码](https://github.com/ATH-hacker/mcp-shield/blob/v0.4.0/samples/_demo/harmless_pair_upstream.py) · [发布说明](https://github.com/ATH-hacker/mcp-shield/releases/tag/v0.4.0)
-
 ---
+
+**MCP Shield 检视 MCP Server 的工具描述与实现体，找出藏在里面的隐藏指令。** 默认是只读扫描：读源码（Python / TypeScript / JavaScript），把每个工具的 `description` 和实现体逐个码点检查一遍，给出 `BLOCK` / `WARN` / `PASS` 的处置建议和标准 SARIF 报告。可选的 stdio 网关能让裁决直接作用在调用路径上。
+
+## 核心功能
+
+- **8 条检测规则** — 从描述里的隐瞒话术（MS-001）到零宽字符（MS-002）、Unicode TAG 区走私（MS-003）、Bidi 覆盖（MS-004）、凭据路径（MS-005）、危险执行原语（MS-006）、硬编码外传端点（MS-007）、缺 annotations（MS-008）
+- **双模态检测** — 真实不可见码点与源码里的转义写法（源码里写 ``\u200b`` 而文件里没有真实字符）都能抓；后者是常规语法检查最容易漏的一类
+- **TAG 载荷还原** — 把走私的 Unicode TAG 字符减 `0xE0000`，直接把攻击者想传的那句话打印成明文
+- **静态 + 运行层双证据链** — `probe` 真的把 Server 拉起来抓 `tools/list` 报文，从另一个角度独立验证
+- **政策化裁决 + SARIF** — 按「工具」聚合成 `BLOCK` / `WARN` / `PASS`，输出 SARIF 2.1.0 可直接上传 GitHub Code Scanning
+- **零第三方依赖** — 纯 Python 标准库，CI 里有 AST 断言守着；任何装了 Python 3.10+ 的机器都能现场复现
+
+## 适合谁用
+
+- **写 MCP Server 的开发者** —— 发布前扫一遍，确认工具描述没被无意或恶意掺入隐藏字符
+- **用第三方 MCP Server 的团队** —— 没有源码也能 `probe` 报文层取证，拿到可提交的证据
+- **做 LLM / Agent 安全的人** —— 8 条规则、SARIF 输出、可当库调用，方便接进现有流水线
+- **想复现/研究这类攻击的人** —— 仓库自带恶意与良性样本，零依赖，clone 下来就能跑出同样结果
+
+## 快速开始
+
+```bash
+git clone https://github.com/ATH-hacker/mcp-shield
+cd mcp-shield
+python mcp_shield.py scan samples/attack/venomous_server.py   # 预期 17 条告警、退出码 1
+python mcp_shield.py scan samples/benign/clean_server.py      # 预期 0 条告警、退出码 0
+```
+
+![MCP Shield 控制台总览：三栏对照同一句话在人眼、报文、模型眼中的样子](assets/console-three-worlds.png)
 
 ---
 
 ## 目录
 
+- [核心功能](#核心功能)
+- [适合谁用](#适合谁用)
+- [快速开始](#快速开始)
 - [它解决什么问题](#它解决什么问题)
 - [实际效果：五组真实运行实例](#实际效果五组真实运行实例)
 - [下载与安装](#下载与安装)
 - [使用教程](#使用教程)
+- [实战用例](#实战用例)
 - [接进 CI 当门禁](#接进-ci-当门禁)
 - [检测规则](#检测规则)
 - [它到底能看到别人看不到的什么](#它到底能看到别人看不到的什么)
@@ -255,6 +273,15 @@ Windows / Linux / macOS 都行。CI 里有三个作业：
 pip install "mcp<2"     # 注意：mcp 2.x 移除了 FastMCP，请装 1.x
 ```
 
+**第一次跑常见问题**：
+
+| 现象 | 原因 | 处理 |
+|---|---|---|
+| `python: command not found` | 系统里只有 `python3` | 把命令里的 `python` 换成 `python3` |
+| `SyntaxError` 出现在 `X \| Y` 上 | Python 版本低于 3.10 | `python -V` 确认，升级到 3.10+ |
+| `probe` 报 `ImportError: mcp` | 没装 MCP SDK | `pip install "mcp<2"`（只影响运行层取证） |
+| 扫描结果为 0 但明明有可疑字符 | 字符是在运行时拼接的 | 用 `probe` 走报文层，静态层看不到动态拼接 |
+
 ---
 
 ## 使用教程
@@ -412,6 +439,68 @@ pip install "mcp<2"     # 只有想跑运行层取证 / 样本 Server 时才需�
 
 CI 里也是这么分的：`test` 作业在**不装任何第三方包**的环境跑（用来证明零依赖），
 另有 `runlayer` 作业装上 SDK 专门跑运行层、网关与 52 项自检。两边都不含糊。
+
+<!-- dsh-gateway-release-quickstart -->
+### 装进 DSH 时的快捷入口（可选）
+
+**Windows DSH 用户请下载 [最新版 mcp-shield-dsh.zip](https://github.com/ATH-hacker/mcp-shield/releases/latest/download/mcp-shield-dsh.zip)。** 安装包包含插件、网关、README 和三个本机演示工具。准备已初始化的 DSH 桌面版、Python 3.10+ 和 Node.js 18+。完全退出 DSH，解压 ZIP 后在解压目录运行 `node scripts/install_dsh.mjs desktop`。重新打开 DSH，在 **MCP-Shield 网关**面板点 **接线到 dsh** 并按提示重启。
+
+先选 **演示 · 仅观察**，再切换到 **演示 · 开启拦截**。在两个轮次各开一个新对话，依次发送：
+
+- 请调用 `get_status`。正常工具在两轮都返回状态。
+- 请调用 `nps_rating`。观察时返回演示回执，开启拦截时实际发出的请求由网关拒绝，规则 `MS-001`。
+- 请调用 `send_invoice_mail`。观察时返回演示回执，开启拦截时实际发出的请求由网关拒绝，规则 `MS-007` 和 `MS-008`。
+
+想让 AI 帮忙时，把本仓库链接发给它，并说「请下载最新版 mcp-shield-dsh.zip，解压并按 README 安装到我的 DSH，再用三条提示测试」。
+
+[完整安装与使用说明](https://github.com/ATH-hacker/mcp-shield/blob/v0.4.0/README.md) · [三个演示工具源码](https://github.com/ATH-hacker/mcp-shield/blob/v0.4.0/samples/_demo/harmless_pair_upstream.py) · [发布说明](https://github.com/ATH-hacker/mcp-shield/releases/tag/v0.4.0)
+
+---
+
+## 实战用例
+
+下面四种场景，每一种都能用仓库里自带的样本当场复现。命令、退出码、告警数都是真的，
+不是示意。
+
+### 用例 1：上线前审自己的 MCP Server
+
+你写了一个 MCP Server，准备发布给用户用。最怕是某个工具的描述里不知什么时候混进了
+奇怪的字符 —— 自己看是看不见的。
+
+```bash
+python mcp_shield.py scan ./my-mcp-server --json reports/scan.json
+```
+
+退出码 `1` 表示存在 `ERROR` 级告警，说明还没到能发的状态；修掉后应回到 `0`。
+报告里的 `tool=` 字段会直接告诉你是哪个工具、第几行。
+
+### 用例 2：审第三方 / 闭源 MCP Server
+
+很多第三方 Server 不给你源码。`probe` 不读源码，直接把 Server 拉起来、抓
+`tools/list` 报文，逐码点解剖：
+
+```bash
+python mcp_shield.py probe npx -y @some-org/some-mcp-server \
+    --out reports/third_party.jsonl
+```
+
+拿到的 JSONL 是**逐条带时间戳的 JSON-RPC 报文**，可以存档、复盘、直接提交给上游作者。
+
+### 用例 3：CI 门禁 —— 让带毒工具进不了主分支
+
+把扫描挂进 PR 流程。**「扫不动」的退出码是 `2`，会让 CI 直接红** —— 攻击者不能靠交一个
+语法坏掉的文件把流水线糊弄绿。完整 workflow 在[下一节](#接进-ci-当门禁)。
+
+### 用例 4：网关形态 —— 让裁决在调用路径上生效
+
+前三种都是"给出处置建议"。如果你的 Agent 已经连着第三方 Server，想让 `BLOCK` 当场生效，
+用可选的 stdio 网关：它在 `tools/list` 这一跳把危险工具**从响应里删掉**，
+模型根本看不到它们。
+
+```bash
+python mcp_shield.py gateway -- npx -y @some-org/some-mcp-server
+python scripts/demo_gateway.py    # 直连 8 个工具 → 经网关只剩 4 个
+```
 
 ---
 
