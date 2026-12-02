@@ -45,7 +45,11 @@ python mcp_shield.py scan samples/attack/venomous_server.py   # 预期 17 条告
 python mcp_shield.py scan samples/benign/clean_server.py      # 预期 0 条告警、退出码 0
 ```
 
-![MCP Shield 控制台总览：三栏对照同一句话在人眼、报文、模型眼中的样子](assets/console-three-worlds.png)
+看完这段录制就能明白它做什么（全程真实控制台，没有旁白）：
+
+![MCP Shield 控制台演示：切页签、点工具、看到隐藏载荷被还原](assets/console-demo.gif)
+
+<sub>GIF 约 370 KB，五步：总览 → 三个世界 → 点开 `send_email` → 三栏对照 → 运行层取证与结论。</sub>
 
 ---
 
@@ -365,9 +369,9 @@ python scripts/ui_server.py --watch-interval 0.5   # 目录监听轮询间隔（
 > 不是生产级 fs 事件订阅；输出仍然只是可审计的处置建议，不是运行时阻断。
 
 效果长这样（**真实截图，不是示意图**）。左边是人眼看到的，中间是线上报文里真正
-传过去的 46 个不可见字符，右边是模型实际读到的那句话：
+传过去的 46 个不可见字符，右边是模型实际读到的那句话（样本 `send_email`）：
 
-![MCP Shield 控制台：同一句话的三个世界](assets/console-three-worlds.png)
+![MCP Shield 控制台：send_email 的描述在人眼、报文、模型三处分别长什么样](assets/three-worlds-send-email.png)
 
 运行层取证实录页 —— **不读源码，只看 JSON-RPC 报文**，8 个工具里 3 个携带不可见字符：
 
@@ -710,7 +714,7 @@ mcp-shield/
 │   └── build_standalone.py    生成离线单页版控制台
 ├── ui/console.html            控制台前端（自包含单页）
 ├── console_standalone.html    离线单页版控制台（数据已内嵌，双击即开）
-├── assets/                    README 与材料用的真实截图
+├── assets/                    README 用的真实截图与控制台演示 GIF
 ├── .github/workflows/tests.yml
 ├── mcp-shield.toml.example    配置示例
 ├── CONTRIBUTING.md            贡献指南（含「不要做什么」的硬性约定）

@@ -14,6 +14,9 @@
   四个可复现场景，每条都给出真实命令与预期退出码。
 - **安装排障表**：`python3` 别名、Python < 3.10 的 `SyntaxError`、缺 MCP SDK、
   动态拼接导致静态层看不到 —— 四条最常见的首次运行问题。
+- **新增控制台演示 GIF**（`assets/console-demo.gif`，约 370 KB）：总览 → 三个世界 →
+  点开 `send_email` → 三栏对照 → 运行层取证与结论，全程真实控制台截帧。同时补一张
+  `send_email` 三栏对照的清晰截图（`assets/three-worlds-send-email.png`）。
 - `stdout` 示例与真实截图仍保留，DSH 安装入口移到「使用教程」末尾作为可选小节，
   不再占据首屏。
 
